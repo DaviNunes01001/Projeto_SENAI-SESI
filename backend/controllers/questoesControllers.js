@@ -1,5 +1,6 @@
 const questaoModel = require("../models/questoesModels");
 
+// Uma questão pode gerar várias linhas no JOIN, uma por alternativa; agrupa por ID.
 function agruparAlternativas(linhas) {
   const questoes = new Map();
 
@@ -77,6 +78,7 @@ function temValor(valor) {
 
 async function listarTodas(req, res) {
   try {
+    // Valida filtros numéricos antes de consultar o modelo.
     const ano = obterAno(req.query.ano);
     const id = obterId(req.query.id);
     const vestibularId = obterId(req.query.vestibular_id);

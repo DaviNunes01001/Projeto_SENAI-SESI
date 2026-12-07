@@ -6,6 +6,7 @@ const navItems = [
   { href: "/questoes", label: "Questões" },
 ];
 
+// Renderiza a navegação e troca a ação de autenticação conforme a sessão.
 export default function Header({ currentPath, isLoggedIn, onLogout, onNavigate }) {
   const authLabel = isLoggedIn ? "Sair" : "Login";
   const handleAuthClick = isLoggedIn ? onLogout : onNavigate;

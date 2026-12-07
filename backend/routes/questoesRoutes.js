@@ -3,6 +3,7 @@ const router = express.Router();
 
 const QuestaoController = require("../controllers/questoesControllers");
 
+// Encaminha cada endpoint para a operação correspondente do controller.
 router.get("/", QuestaoController.listarTodas);
 router.get("/anos", QuestaoController.listarAnos);
 router.get("/ids", QuestaoController.listarIds);

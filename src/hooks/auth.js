@@ -1,3 +1,4 @@
+// A sessão só é considerada válida quando token e dados do usuário existem.
 export function isAuthenticated() {
   const token = localStorage.getItem("token");
 
@@ -11,6 +12,7 @@ export function getUsuarioLogado() {
     return null;
   }
 
+  // Dados locais corrompidos não devem impedir a aplicação de abrir.
   try {
     return JSON.parse(usuario);
   } catch {

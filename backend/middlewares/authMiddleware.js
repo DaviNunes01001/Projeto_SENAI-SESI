@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 
 function authMiddleware(req, res, next) {
+  // Protege rotas que exigem um token JWT no cabecalho Authorization.
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
@@ -17,7 +18,7 @@ function authMiddleware(req, res, next) {
     req.usuario = decoded;
 
     next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({
       mensagem: "Token inválido",
     });

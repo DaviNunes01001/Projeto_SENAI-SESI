@@ -21,6 +21,7 @@ const variaveisAusentes = variaveisObrigatorias.filter((nome) => {
 
 const bancoConfigurado = variaveisAusentes.length === 0;
 
+// Permite iniciar a API sem banco, mas deixa explícito que consultas não funcionarão.
 if (!bancoConfigurado) {
   console.warn(
     `Banco nao configurado. Variaveis ausentes no .env: ${variaveisAusentes.join(

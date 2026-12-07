@@ -29,6 +29,7 @@ const filtrosIniciais = {
   ano: "",
 };
 
+// Reúne busca, seleção de resultados e operações exclusivas do perfil professor.
 export default function Questoes() {
   const [filtros, setFiltros] = useState(filtrosIniciais);
   const [questaoAberta, setQuestaoAberta] = useState(null);
@@ -133,6 +134,7 @@ export default function Questoes() {
   }
 
   async function recarregarDadosQuestoes() {
+    // Atualiza resultados e opções dos filtros após uma alteração no cadastro.
     await Promise.all([
       reload(montarUrlQuestoes(filtros)),
       reloadAnos(),

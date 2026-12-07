@@ -11,6 +11,7 @@ import { isAuthenticated, logout } from "./hooks/auth";
 
 const rotasProtegidas = ["/", "/questoes", "/funcionamento"];
 
+// Usa o caminho atual do navegador para resolver a página exibida.
 function getCurrentPath() {
   return window.location.pathname || "/";
 }
@@ -19,6 +20,7 @@ function App() {
   const [currentPath, setCurrentPath] = useState(getCurrentPath);
   const [usuarioLogado, setUsuarioLogado] = useState(isAuthenticated);
 
+  // Mantém a rota sincronizada quando o usuário usa voltar/avançar.
   useEffect(() => {
     const handlePopState = () => setCurrentPath(getCurrentPath());
 
@@ -29,6 +31,7 @@ function App() {
     };
   }, []);
 
+  // Redireciona para o login quando uma rota protegida é acessada sem sessão.
   useEffect(() => {
     if (rotasProtegidas.includes(currentPath) && !usuarioLogado) {
       window.history.replaceState({}, "", "/login");

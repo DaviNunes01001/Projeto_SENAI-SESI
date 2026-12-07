@@ -1,5 +1,6 @@
 import styles from "./NotFound.module.css";
 
+// Oferece retorno ao início ou ao histórico quando a rota não existe.
 function NotFound() {
   function goHome() {
     window.history.pushState({}, "", "/");

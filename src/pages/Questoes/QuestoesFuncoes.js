@@ -8,6 +8,7 @@ const Y_INICIAL = 20;
 const LIMITE_PAGINA = 275;
 const ANO_INICIAL_FILTRO = 2010;
 
+// Localiza a alternativa correta para a tela de revisão e os PDFs.
 export function getRespostaCorreta(questao) {
   return questao.alternativas?.find((alternativa) => alternativa.correta) || null;
 }
@@ -17,6 +18,7 @@ function escaparRegex(texto) {
 }
 
 export function getEnunciadoLimpo(questao) {
+  // Evita repetir alternativas quando elas já estão em campos separados.
   const texto = questao.enunciado?.trim() || "";
   const alternativas = questao.alternativas || [];
   const primeiraLetra = alternativas[0]?.letra;
@@ -239,6 +241,7 @@ function criarEscritorPdf(titulo) {
   let y = Y_INICIAL;
 
   function garantirEspaco(altura = 14) {
+    // Abre outra página antes que o próximo bloco ultrapasse a área imprimível.
     if (y + altura > LIMITE_PAGINA) {
       pdf.addPage();
       y = Y_INICIAL;

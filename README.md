@@ -62,15 +62,17 @@ npm run dev
 Na Vercel, use a raiz do repositório como diretório do projeto. O Vite já
 define o comando de build (`npm run build`) e o diretório de saída (`dist`).
 
-Configure a variável de ambiente:
+O frontend usa `https://apihub-roan.vercel.app` como API padrão. Para apontar
+para outra API, configure a variável de ambiente:
 
 ```env
-VITE_API_URL=https://seu-backend.exemplo.com
+VITE_API_URL=https://sua-api.exemplo.com
 ```
 
 `VITE_API_URL` deve ser a URL pública do backend, sem uma barra (`/`) no final.
-Em desenvolvimento, deixe essa variável ausente para usar o proxy local do
-Vite em `http://localhost:3000`.
+Sem essa variável, tanto o desenvolvimento quanto a publicação usam a API
+padrão acima. Para desenvolvimento com backend local, defina
+`VITE_API_URL=http://localhost:3000`.
 
 O backend pode ser publicado separadamente na Vercel usando `backend` como
 diretório raiz do projeto; a configuração está em `backend/vercel.json`.

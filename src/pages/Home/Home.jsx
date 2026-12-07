@@ -1,6 +1,7 @@
 
 import styles from "./Home.module.css";
 
+// Apresenta os principais usos da plataforma na página inicial.
 export default function Home() {
 
 

@@ -1,5 +1,6 @@
 const pool = require("../config/database");
 
+// Seleção compartilhada pelas consultas que retornam questões por tópico.
 const questaoSelect = `
   SELECT
     q.id,
@@ -33,6 +34,7 @@ async function listarTodas(filtros = {}) {
   const params = [];
   const condicoes = [];
 
+  // Valores ficam parametrizados para evitar concatenar entrada do usuário no SQL.
   if (filtros.busca) {
     params.push(`%${filtros.busca}%`);
     condicoes.push(
@@ -332,6 +334,7 @@ async function criar(dados) {
   const client = await pool.connect();
 
   try {
+    // Mantém a resolução do vestibular e a criação da questão na mesma transação.
     await client.query("BEGIN");
 
     const vestibularId = await resolverVestibularId(
@@ -402,6 +405,7 @@ async function atualizar(id, dados) {
   const client = await pool.connect();
 
   try {
+    // Atualiza metadados relacionados e a questão de forma atômica.
     await client.query("BEGIN");
 
     const deveAtualizarVestibular =
@@ -476,6 +480,7 @@ async function deletar(id) {
   const client = await pool.connect();
 
   try {
+    // Remove primeiro as alternativas para não deixar registros dependentes.
     await client.query("BEGIN");
     await client.query("DELETE FROM alternativa WHERE questao_id = $1", [id]);
 
