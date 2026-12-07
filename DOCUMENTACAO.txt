@@ -1,0 +1,535 @@
+DOCUMENTAÇÃO DO PROJETO SENAI-SESI
+
+1. VISÃO GERAL
+
+Este projeto é uma aplicação web para consulta e estudo de questões de matemática,
+com foco em geometria espacial, vestibulares e ENEM.
+
+A aplicação possui:
+- Frontend em React com Vite.
+- Backend em Node.js com Express.
+- Banco de dados PostgreSQL.
+- Autenticação por usuário e senha com token JWT.
+- Filtros por texto, ID, vestibular, nível e ano.
+- Resposta correta e explicação para cada questão.
+- Geração de arquivos PDF no próprio navegador.
+- Área de professor para adicionar, atualizar e excluir questões.
+
+
+2. TECNOLOGIAS UTILIZADAS
+
+Frontend:
+- React 19
+- React DOM
+- Vite
+- CSS Modules
+- Fetch API
+- jsPDF
+
+Backend:
+- Node.js
+- Express 5
+- PostgreSQL por meio do pacote pg
+- JSON Web Token
+- dotenv
+- CORS
+
+Publicação:
+- Vercel para frontend e backend.
+
+
+3. ESTRUTURA PRINCIPAL DO PROJETO
+
+/
+├── src/
+│   ├── assets/                 Imagens utilizadas pelo projeto.
+│   ├── components/
+│   │   ├── Header/             Cabeçalho e navegação.
+│   │   └── States/             Componente de estados da aplicação.
+│   ├── hooks/
+│   │   ├── auth.js             Leitura e remoção de dados de autenticação.
+│   │   └── useApi.js           Busca de dados da API e controle de loading.
+│   ├── pages/
+│   │   ├── 404/                Página não encontrada.
+│   │   ├── ComoFunciona/       Página explicativa do uso da plataforma.
+│   │   ├── Home/               Página inicial.
+│   │   ├── Login/              Tela de autenticação.
+│   │   └── Questoes/           Pesquisa, filtros, PDF e área do professor.
+│   ├── services/api.js         Montagem da URL base da API.
+│   ├── App.jsx                 Controle das rotas da interface.
+│   ├── main.jsx                Inicialização do React.
+│   ├── App.css
+│   └── index.css
+├── backend/
+│   ├── config/database.js      Conexão PostgreSQL e configuração do ambiente.
+│   ├── controllers/             Regras das rotas de questões.
+│   ├── middlewares/             Middleware de autenticação JWT.
+│   ├── models/                 Consultas SQL e operações no banco.
+│   ├── routes/                 Definição das rotas Express.
+│   ├── server.js               Inicialização da API.
+│   └── vercel.json             Configuração de publicação do backend.
+├── public/
+├── index.html
+├── package.json
+├── vite.config.js
+├── vercel.json
+├── README.md
+└── DOCUMENTACAO.txt
+
+
+4. COMPORTAMENTO DO FRONTEND
+
+4.1 Navegação
+
+A navegação é controlada no componente src/App.jsx por meio do pathname do
+navegador. Não foi utilizado um roteador externo.
+
+Rotas disponíveis:
+- /             Página inicial.
+- /login        Página de login.
+- /questoes     Consulta e gerenciamento de questões.
+- /funcionamento Página explicativa de uso da plataforma.
+- Qualquer outra página redirecionada para a página não encontrada.
+
+As rotas /, /questoes e /funcionamento são protegidas no frontend. Quando o
+usuário não está autenticado, o sistema troca o endereço atual para /login.
+
+4.2 Autenticação no navegador
+
+Após o login, o frontend salva no localStorage:
+- token: token JWT retornado pela API.
+- usuario: objeto JSON com id, email e perfil.
+
+O acesso é considerado válido quando existe token e dados de usuário.
+O perfil professor habilita recursos de criação, atualização e exclusão de
+questões na tela de Questões.
+
+4.3 Página inicial
+
+A página Home apresenta o objetivo da plataforma e os principais recursos:
+- estudo de tópicos de matemática;
+- consulta de questões;
+- filtros e montagem de listas;
+- revisão com explicações;
+- geração de vantagens de estudo.
+
+4.4 Página Como funciona
+
+Essa página apresenta um guia em três etapas:
+1. Home: acesso aos recursos da plataforma.
+2. Questões: pesquisa, filtros, resposta, explicação, seleção e PDF.
+3. Estudo: orientação de uso para alunos.
+
+As seções são expansíveis e também contêm imagens ilustrativas.
+
+4.5 Página de questões
+
+A página de Questões permite:
+- pesquisar pelo enunciado;
+- filtrar por ID;
+- filtrar por vestibular;
+- filtrar por nível;
+- filtrar por ano;
+- limpar filtros;
+- mostrar ou ocultar resposta e explicação;
+- baixar uma questão em PDF;
+- selecionar várias questões;
+- baixar todas as questões selecionadas em um único PDF;
+- limpar a seleção.
+
+A busca combina os filtros enviados como parâmetros na URL da API.
+Por exemplo:
+/api/questoes?q=piramide&nivel=base&ano=2024
+
+Se não houver filtros ativos, a API retorna todas as questões.
+
+4.6 Área do professor
+
+Somente usuários cujo perfil armazenado seja professor podem ver os controles
+de gerenciamento. A interface permite:
+- adicionar uma questão;
+- atualizar uma questão existente;
+- excluir uma questão após confirmação.
+
+Os campos disponíveis são enunciado, explicação, subtópico, vestibular, ano,
+avaliação, tipo e conteúdo.
+
+A interface não aplica por si só autorização da API. O backend possui um
+middleware JWT, mas as rotas atuais de questões não estão configuradas para
+usá-lo. Para uso administrativo seguro em produção, a proteção deve ser aplicada
+no backend também.
+
+
+5. CAMADA DE ACESSO À API NO FRONTEND
+
+O arquivo src/services/api.js usa VITE_API_URL como endereço público da API.
+Quando VITE_API_URL não está definida, as chamadas são relativas ao frontend e
+podem ser resolvidas pelo proxy do Vite em desenvolvimento.
+
+No desenvolvimento local, vite.config.js encaminha /api para:
+http://localhost:3000
+
+Exemplos de uso no frontend:
+- GET /api/questoes
+- GET /api/questoes/anos
+- GET /api/questoes/ids
+- GET /api/questoes/vestibulares
+- POST /api/auth/login
+
+
+6. COMPORTAMENTO DO BACKEND
+
+O servidor Express é iniciado em backend/server.js.
+A porta padrão é 3000, podendo ser alterada pela variável PORT.
+
+A API aceita JSON no corpo das requisições.
+O CORS está configurado para permitir origem, método e cabeçalho das requisições.
+As rotas principais são:
+- /api/auth
+- /api/questoes
+
+O servidor também oferece:
+- GET /: informações básicas da API.
+- GET /api: descrição básica das rotas.
+- Qualquer rota não encontrada: resposta JSON com status 404.
+
+
+7. AUTENTICAÇÃO
+
+A autenticação é feita pela rota:
+POST /api/auth/login
+
+Corpo esperado:
+{
+  "email": "email-configurado",
+  "senha": "senha-configurada"
+}
+
+O backend lê os usuários das variáveis de ambiente:
+- ALUNO_EMAIL
+- ALUNO_SENHA
+- ALUNO_PERFIL
+- PROFESSOR_EMAIL
+- PROFESSOR_SENHA
+- PROFESSOR_PERFIL
+
+Quando os dados são válidos, o servidor retorna:
+- mensagem;
+- objeto usuario com id, email e perfil;
+- token JWT.
+
+O token é assinado com JWT_SECRET.
+O middleware backend/middlewares/authMiddleware.js pode verificar o cabeçalho:
+Authorization: Bearer <token>
+
+Os usuários são configurados no arquivo de ambiente, não em tabelas do banco.
+As senhas desse modelo são comparadas diretamente com os valores configurados
+e não estão armazenadas com hash.
+
+
+8. BANCO DE DADOS
+
+O projeto usa PostgreSQL por meio de um Pool do pacote pg.
+A conexão está em backend/config/database.js.
+
+Variáveis obrigatórias:
+- DB_USER
+- DB_HOST
+- DB_NAME
+- DB_PASSWORD
+- DB_PORT
+
+Quando o banco não está configurado, o pool lança um erro ao tentar executar
+uma consulta e informa quais variáveis estão ausentes.
+A conexão usa SSL com rejectUnauthorized desabilitado.
+
+As principais entidades consultadas pelo modelo são:
+- questao
+- alternativa
+- avaliacao
+- vestibular
+- subtopico
+
+Relacionamentos principais:
+- Uma questão pode possuir avaliação.
+- Uma questão pertence a um vestibular.
+- Uma questão pertence a um subtópico.
+- Uma questão possui alternativas.
+
+Os dados retornados pela API combinam as informações dessas tabelas.
+
+
+9. MODELO DE UMA QUESTÃO
+
+A rota de listagem agrega alternativas em um mesmo objeto de questão:
+
+{
+  "id": 1,
+  "idc": 1,
+  "topicoid": 1,
+  "avaliacao_id": 1,
+  "vestibular_id": 1,
+  "subtopico_id": 1,
+  "enunciado": "Texto da questão",
+  "tipo": "base",
+  "conteudo": "Conteúdo relacionado",
+  "bloco": null,
+  "explicacao": "Explicação da resposta",
+  "comentario_especialista": null,
+  "link_explicacao": null,
+  "link_bib": null,
+  "nivel": "base",
+  "vestibular": "Nome do vestibular",
+  "ano": 2024,
+  "topico": "Nome do subtópico",
+  "alternativas": [
+    {
+      "letra": "A",
+      "texto": "Texto da alternativa",
+      "correta": false
+    }
+  ]
+}
+
+
+10. ROTAS DA API DE QUESTÕES
+
+GET /api/questoes
+Lista todas as questões ou filtra os resultados.
+
+Filtros aceitos:
+- q=texto: pesquisa no enunciado sem diferenciar acentos ou maiúsculas.
+- id=1: filtra pelo ID da questão.
+- vestibular_id=1: filtra pelo ID do vestibular.
+- vestibular=nome: filtra pelo nome do vestibular.
+- nivel=base
+- nivel=intermediario
+- nivel=avancado
+- ano=2024
+
+Os filtros podem ser combinados.
+
+GET /api/questoes/:id
+Busca uma questão pelo ID.
+
+GET /api/questoes/anos
+Lista anos distintos encontrados em vestibulares associados a questões.
+
+GET /api/questoes/ids
+Lista os IDs cadastrados.
+
+GET /api/questoes/vestibulares
+Lista vestibulares associados a questões.
+
+GET /api/questoes/primeiroSelect
+Retorna questões cujo subtópico tem ID igual a 1.
+
+GET /api/questoes/segundoSelect/:chave
+Retorna questões cujo enunciado contém a chave e cujas alternativas corretas
+sejam identificadas.
+
+GET /api/questoes/terceiroSelect
+Retorna questões combinadas com subtópico, explicação e comentário.
+
+GET /api/questoes/topico/:topicoid
+Lista questões de um subtópico pelo ID.
+
+POST /api/questoes
+Cadastra uma nova questão.
+
+PUT /api/questoes/:id
+Atualiza os dados de uma questão.
+
+DELETE /api/questoes/:id
+Exclui primeiro as alternativas da questão e depois a questão.
+
+
+11. VALIDAÇÕES DA API
+
+Anos enviados devem possuir exatamente quatro dígitos.
+IDs devem ser números inteiros positivos.
+
+Ao listar questões:
+- ano inválido retorna 400.
+- ID inválido retorna 400.
+- vestibular_id inválido retorna 400.
+
+Ao criar uma questão:
+- enunciado é obrigatório;
+- subtopico_id ou topicoid é obrigatório;
+- ano inválido retorna 400.
+
+Ao atualizar ou excluir:
+- o ID do caminho deve ser válido;
+- ano inválido retorna 400;
+- questão inexistente retorna 404.
+
+Falhas internas do banco ou consultas retornam 500 com uma mensagem e o texto
+do erro no campo "erro".
+
+
+12. OPERAÇÕES DE CADASTRO E ATUALIZAÇÃO
+
+Na criação:
+- avaliacao_id padrão: 1.
+- tipo padrão: base.
+- conteúdo padrão: o próprio enunciado.
+- subtopico_id ou topicoid é utilizado como subtópico.
+- vestibular é resolvido pelo ID ou criado pelo ano, quando necessário.
+
+Na atualização:
+- campos não informados não são substituídos por valores vazios.
+- é possível atualizar vestibular e ano.
+- se o ano não corresponder ao vestibular atual, o sistema procura ou cria um
+  vestibular adequado.
+
+Na exclusão:
+- alternativas relacionadas são removidas primeiro;
+- a questão é removida depois;
+- a operação é realizada dentro de uma transação.
+
+
+13. CONFIGURAÇÃO DE AMBIENTE
+
+Na raiz do projeto, crie um arquivo .env com:
+
+PORT=3000
+
+DB_USER=usuario_postgres
+DB_HOST=localhost
+DB_NAME=nome_do_banco
+DB_PASSWORD=senha_do_banco
+DB_PORT=5432
+
+JWT_SECRET=segredo_do_token
+
+ALUNO_EMAIL=aluno@exemplo.com
+ALUNO_SENHA=senha_do_aluno
+ALUNO_PERFIL=aluno
+
+PROFESSOR_EMAIL=professor@exemplo.com
+PROFESSOR_SENHA=senha_do_professor
+PROFESSOR_PERFIL=professor
+
+O arquivo .env é ignorado pelo Git.
+Os valores abaixo são apenas exemplos e não devem ser publicados:
+- senhas reais;
+- credenciais do PostgreSQL;
+- JWT_SECRET.
+
+Para o frontend publicado separadamente, configure na plataforma:
+VITE_API_URL=https://endereco-publico-do-backend
+
+A URL não deve terminar com barra.
+
+
+14. INSTALAÇÃO LOCAL
+
+Na raiz do projeto:
+npm install
+
+Instalar as dependências do backend não é um passo separado na estrutura atual,
+pois backend/package.json existe, mas os pacotes principais já são instalados
+pela raiz por meio do package.json principal.
+
+Para iniciar o backend:
+npm run backend
+
+Em outro terminal, para iniciar o frontend:
+npm run dev
+
+Endereços locais:
+- Frontend Vite: normalmente http://localhost:5173
+- Backend Express: http://localhost:3000
+
+O frontend possui proxy para encaminhar requisições /api ao backend.
+
+
+15. COMANDOS DISPONÍVEIS
+
+npm run dev
+Inicia o servidor de desenvolvimento do Vite.
+
+npm run backend
+Inicia o servidor Express.
+
+npm run build
+Gera a versão de produção do frontend na pasta dist.
+
+npm run lint
+Executa o ESLint sobre o projeto.
+
+npm run preview
+Executa uma prévia local da versão construída.
+
+
+16. PUBLICAÇÃO NA VERCEL
+
+Frontend:
+- diretório raiz do projeto;
+- comando de build: npm run build;
+- diretório de saída: dist;
+- vercel.json configura o rewrite para index.html.
+
+Backend:
+- diretório raiz: backend;
+- backend/vercel.json usa @vercel/node com server.js;
+- todas as rotas são encaminhadas para o servidor Express;
+- configurar DB_*;
+- configurar JWT_SECRET;
+- configurar usuários ALUNO_* e PROFESSOR_*;
+- não é necessário configurar FRONTEND_URL no modelo atual de CORS.
+
+
+17. GERAÇÃO DE PDF
+
+A geração de PDF é realizada no navegador por meio da biblioteca jsPDF.
+
+PDF de uma questão:
+- contém vestibular e ano;
+- enunciado limpo, sem repetir as alternativas;
+- lista todas as alternativas;
+- identifica a resposta correta;
+- apresenta a explicação.
+
+PDF de várias questões:
+- contém todas as questões selecionadas visíveis;
+- cria uma questão por bloco;
+- gera novas páginas automaticamente;
+- utiliza o formato questões-matematica-<quantidade>.pdf.
+
+
+18. LIMITES E OBSERVAÇÕES TÉCNICAS
+
+- A sessão é guardada no localStorage e não usa cookies.
+- O frontend confia no perfil armazenado no navegador para mostrar a área do
+  professor. Esse dado não deve ser considerado uma autorização segura.
+- As rotas CRUD de questões não verificam o middleware authMiddleware no
+  momento desta documentação.
+- Não há tabela de usuários no banco usada pelo login atual.
+- Não há cadastro público de usuários na interface.
+- O backend usa busca por nome de tabela e coluna diretamente em PostgreSQL.
+- O projeto depende da existência das tabelas questao, alternativa, avaliacao,
+  vestibular e subtopico no banco.
+- O projeto usa a função PostgreSQL unaccent na busca por texto. Essa função
+  precisa estar disponível no banco para que o filtro textual funcione.
+- O filtro gera uma lista de anos que inclui os anos da API e os anos entre
+  2010 e o ano atual.
+- A recuperação de resposta não valida criptograficamente o token no frontend.
+- Os dados administrativos deveriam ser protegidos também por regras no backend.
+
+
+19. RESUMO DO FLUXO PRINCIPAL
+
+1. O usuário abre a aplicação.
+2. As rotas protegidas verificam a autenticação no localStorage.
+3. Sem sessão, o usuário é enviado para /login.
+4. O login envia email e senha para /api/auth/login.
+5. A API confirma o usuário por variáveis de ambiente e gera um JWT.
+6. O frontend salva token e usuário no localStorage.
+7. A página de questões solicita dados para /api/questoes.
+8. Os filtros são enviados como parâmetros da requisição.
+9. O backend consulta o PostgreSQL e agrega alternativas às questões.
+10. O usuário pode revisar respostas, baixar PDFs ou selecionar questões.
+11. O professor pode criar, atualizar ou excluir questões.
+12. Ao sair, o frontend remove token e usuário do localStorage.
