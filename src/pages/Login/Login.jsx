@@ -10,6 +10,7 @@ export default function Login({ onLogin }) {
     const email = formData.get("email");
     const senha = formData.get("senha");
 
+    // Salva a sessão local somente depois que a API confirmar o login.
     try {
       const response = await apiFetch("/api/auth/login", {
         method: "POST",

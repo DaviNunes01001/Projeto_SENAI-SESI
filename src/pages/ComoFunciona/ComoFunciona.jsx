@@ -16,6 +16,7 @@ import limpa from "../../assets/ComoFuncionaImgs/limpa.png";
 export default function ComoFunciona() {
   const [aberto, setAberto] = useState(null);
 
+  // Mantém no máximo uma etapa do guia aberta por vez.
   const toggle = (id) => {
     setAberto((atual) => (atual === id ? null : id));
   };

@@ -18,6 +18,7 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
+// Faz o parse do JSON antes de encaminhar os dados às rotas.
 app.use(express.json());
 
 app.get("/", (req, res) => {

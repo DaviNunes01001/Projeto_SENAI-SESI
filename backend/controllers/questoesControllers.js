@@ -1,5 +1,6 @@
 const questaoModel = require("../models/questoesModels");
 
+// Uma questão pode gerar várias linhas no JOIN, uma por alternativa; agrupa por ID.
 function agruparAlternativas(linhas) {
   const questoes = new Map();
 
@@ -77,6 +78,7 @@ function temValor(valor) {
 
 async function listarTodas(req, res) {
   try {
+    // Valida filtros numéricos antes de consultar o modelo.
     const ano = obterAno(req.query.ano);
     const id = obterId(req.query.id);
     const vestibularId = obterId(req.query.vestibular_id);
@@ -214,7 +216,12 @@ function montarDadosQuestao(body) {
   return {
     avaliacao_id: body.avaliacao_id,
     vestibular_id: body.vestibular_id,
+    vestibular_id_informado: Object.prototype.hasOwnProperty.call(
+      body,
+      "vestibular_id",
+    ),
     ano: obterAno(body.ano),
+    ano_informado: Object.prototype.hasOwnProperty.call(body, "ano"),
     subtopico_id: body.subtopico_id,
     topicoid: body.topicoid,
     enunciado: body.enunciado,
@@ -222,6 +229,10 @@ function montarDadosQuestao(body) {
     conteudo: body.conteudo,
     bloco: body.bloco,
     explicacao: body.explicacao,
+    explicacao_informada: Object.prototype.hasOwnProperty.call(
+      body,
+      "explicacao",
+    ),
     comentario_especialista: body.comentario_especialista,
     link_explicacao: body.link_explicacao,
     link_bib: body.link_bib,

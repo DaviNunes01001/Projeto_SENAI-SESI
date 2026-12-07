@@ -6,6 +6,7 @@ function useApi(endpoint) {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Evita que uma resposta antiga sobrescreva o resultado da busca mais recente.
   const requestId = useRef(0);
   const controllerAtual = useRef(null);
 
@@ -52,6 +53,7 @@ function useApi(endpoint) {
   useEffect(() => {
     let active = true;
 
+    // Adia a chamada para permitir que o cleanup cancele a primeira renderização.
     Promise.resolve().then(() => {
       if (active) {
         load(endpoint);

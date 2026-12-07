@@ -29,6 +29,7 @@ const filtrosIniciais = {
   ano: "",
 };
 
+// Reúne busca, seleção de resultados e operações exclusivas do perfil professor.
 export default function Questoes() {
   const [filtros, setFiltros] = useState(filtrosIniciais);
   const [questaoAberta, setQuestaoAberta] = useState(null);
@@ -53,8 +54,17 @@ export default function Questoes() {
   );
   const todasQuestoesSelecionadas =
     questoes.length > 0 && questoesSelecionadasVisiveis.length === questoes.length;
-  const temFiltroAtivo = Object.values(filtros).some(Boolean);
+  const temFiltroAtivo = Object.values(filtros).some((valor) =>
+    String(valor).trim(),
+  );
   const professor = isProfessor();
+  const textoResultados = loading
+    ? "Carregando resultados..."
+    : error
+      ? "Resultados indisponíveis"
+      : `${questoes.length} ${
+          questoes.length === 1 ? "questão" : "questões"
+        }`;
 
   function atualizarFiltro(nome, valor) {
     setFiltros((atuais) => ({ ...atuais, [nome]: valor }));
@@ -92,7 +102,20 @@ export default function Questoes() {
   }
 
   function atualizarCampoQuestao(nome, valor) {
-    setFormularioQuestao((atual) => ({ ...atual, [nome]: valor }));
+    setFormularioQuestao((atual) => {
+      const atualizado = { ...atual, [nome]: valor };
+
+      if (
+        modoFormulario === "atualizar" &&
+        !valor &&
+        (nome === "vestibular_id" || nome === "ano")
+      ) {
+        atualizado.vestibular_id = "";
+        atualizado.ano = "";
+      }
+
+      return atualizado;
+    });
   }
 
   function abrirFormularioAdicionar() {
@@ -111,6 +134,7 @@ export default function Questoes() {
   }
 
   async function recarregarDadosQuestoes() {
+    // Atualiza resultados e opções dos filtros após uma alteração no cadastro.
     await Promise.all([
       reload(montarUrlQuestoes(filtros)),
       reloadAnos(),
@@ -262,7 +286,11 @@ export default function Questoes() {
                 <h2>Gerenciar questões</h2>
               </div>
 
-              <button type="button" onClick={abrirFormularioAdicionar}>
+              <button
+                type="button"
+                onClick={abrirFormularioAdicionar}
+                disabled={salvandoQuestao}
+              >
                 Adicionar questão
               </button>
             </div>
@@ -283,6 +311,7 @@ export default function Questoes() {
                     type="button"
                     className={styles.secondaryButton}
                     onClick={fecharFormularioQuestao}
+                    disabled={salvandoQuestao}
                   >
                     Fechar
                   </button>
@@ -303,6 +332,7 @@ export default function Questoes() {
                       atualizarCampoQuestao("enunciado", event.target.value)
                     }
                     required={modoFormulario === "adicionar"}
+                    disabled={salvandoQuestao}
                   />
                 </label>
 
@@ -313,6 +343,7 @@ export default function Questoes() {
                     onChange={(event) =>
                       atualizarCampoQuestao("explicacao", event.target.value)
                     }
+                    disabled={salvandoQuestao}
                   />
                 </label>
 
@@ -327,6 +358,7 @@ export default function Questoes() {
                         atualizarCampoQuestao("subtopico_id", event.target.value)
                       }
                       required={modoFormulario === "adicionar"}
+                      disabled={salvandoQuestao}
                     />
                   </label>
 
@@ -337,6 +369,7 @@ export default function Questoes() {
                       onChange={(event) =>
                         atualizarCampoQuestao("vestibular_id", event.target.value)
                       }
+                      disabled={salvandoQuestao}
                     >
                       <option value="">Não informado</option>
                       {vestibularesDisponiveis.map((vestibular) => (
@@ -354,6 +387,7 @@ export default function Questoes() {
                       onChange={(event) =>
                         atualizarCampoQuestao("ano", event.target.value)
                       }
+                      disabled={salvandoQuestao}
                     >
                       <option value="">Não informado</option>
                       {anosDisponiveis.map((anoDisponivel) => (
@@ -373,6 +407,7 @@ export default function Questoes() {
                       onChange={(event) =>
                         atualizarCampoQuestao("avaliacao_id", event.target.value)
                       }
+                      disabled={salvandoQuestao}
                     />
                   </label>
 
@@ -383,6 +418,7 @@ export default function Questoes() {
                       onChange={(event) =>
                         atualizarCampoQuestao("tipo", event.target.value)
                       }
+                      disabled={salvandoQuestao}
                     >
                       <option value="base">Base</option>
                       <option value="vestibular">Vestibular</option>
@@ -399,6 +435,7 @@ export default function Questoes() {
                       atualizarCampoQuestao("conteudo", event.target.value)
                     }
                     placeholder="Opcional"
+                    disabled={salvandoQuestao}
                   />
                 </label>
 
@@ -411,6 +448,7 @@ export default function Questoes() {
                     type="button"
                     className={styles.secondaryButton}
                     onClick={fecharFormularioQuestao}
+                    disabled={salvandoQuestao}
                   >
                     Cancelar
                   </button>
@@ -425,7 +463,7 @@ export default function Questoes() {
         <div className={styles.contentHeader}>
           <div className={styles.contentTitle}>
             <h2>Resultados</h2>
-            <p aria-live="polite">{questoes.length} questão(ões)</p>
+            <p aria-live="polite">{textoResultados}</p>
           </div>
 
           {!loading && !error && questoes.length > 0 && (

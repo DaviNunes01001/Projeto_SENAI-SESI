@@ -8,6 +8,7 @@ const Y_INICIAL = 20;
 const LIMITE_PAGINA = 275;
 const ANO_INICIAL_FILTRO = 2010;
 
+// Localiza a alternativa correta para a tela de revisão e os PDFs.
 export function getRespostaCorreta(questao) {
   return questao.alternativas?.find((alternativa) => alternativa.correta) || null;
 }
@@ -17,6 +18,7 @@ function escaparRegex(texto) {
 }
 
 export function getEnunciadoLimpo(questao) {
+  // Evita repetir alternativas quando elas já estão em campos separados.
   const texto = questao.enunciado?.trim() || "";
   const alternativas = questao.alternativas || [];
   const primeiraLetra = alternativas[0]?.letra;
@@ -159,15 +161,21 @@ function limparNumero(valor) {
   return Number.isInteger(numero) && numero > 0 ? numero : undefined;
 }
 
-function montarDadosFormularioQuestao(formulario) {
+function montarDadosFormularioQuestao(formulario, editando) {
   const enunciado = limparTexto(formulario.enunciado);
 
   return {
     enunciado,
-    explicacao: limparTexto(formulario.explicacao),
+    explicacao: editando
+      ? String(formulario.explicacao || "").trim()
+      : limparTexto(formulario.explicacao),
     subtopico_id: limparNumero(formulario.subtopico_id),
-    vestibular_id: limparNumero(formulario.vestibular_id),
-    ano: limparNumero(formulario.ano),
+    vestibular_id: editando
+      ? limparNumero(formulario.vestibular_id) || null
+      : limparNumero(formulario.vestibular_id),
+    ano: editando
+      ? limparNumero(formulario.ano) || null
+      : limparNumero(formulario.ano),
     avaliacao_id: limparNumero(formulario.avaliacao_id),
     tipo: limparTexto(formulario.tipo),
     conteudo: limparTexto(formulario.conteudo) || enunciado,
@@ -185,7 +193,7 @@ async function lerResposta(response) {
 export async function salvarQuestaoProfessor(modo, formulario) {
   const editando = modo === "atualizar";
   const id = limparNumero(formulario.id);
-  const dados = montarDadosFormularioQuestao(formulario);
+  const dados = montarDadosFormularioQuestao(formulario, editando);
 
   if (editando && !id) {
     throw new Error("ID da questão inválido.");
@@ -233,6 +241,7 @@ function criarEscritorPdf(titulo) {
   let y = Y_INICIAL;
 
   function garantirEspaco(altura = 14) {
+    // Abre outra página antes que o próximo bloco ultrapasse a área imprimível.
     if (y + altura > LIMITE_PAGINA) {
       pdf.addPage();
       y = Y_INICIAL;

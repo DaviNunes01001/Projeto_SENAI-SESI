@@ -29,6 +29,7 @@ function listarUsuarios() {
 
 router.post("/login", (req, res) => {
   const { email, senha } = req.body;
+  // As contas do projeto são definidas por variáveis de ambiente, não no código.
   const usuariosConfigurados = listarUsuarios();
   const usuario = usuariosConfigurados.find((item) => item.email === email);
 
@@ -50,6 +51,7 @@ router.post("/login", (req, res) => {
     });
   }
 
+  // O token carrega apenas os dados de identidade e perfil usados pela aplicação.
   const token = jwt.sign(
     {
       id: usuario.id,
