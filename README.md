@@ -5,7 +5,7 @@ geometria espacial, vestibulares e ENEM.
 
 ## Projeto publicado
 
-Acesse a aplicação: [Projeto SENAI-SESI na Vercel](https://projeto-senai-sesi-39mjceew9-davinunes01001s-projects.vercel.app/login)
+Acesse a aplicação: [Projeto SENAI-SESI na Vercel](https://projeto-senai-sesi.vercel.app/login)
 
 ## Funcionalidades
 
