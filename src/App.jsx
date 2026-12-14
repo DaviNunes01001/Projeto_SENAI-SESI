@@ -71,7 +71,7 @@ function App() {
       : currentPath;
 
   const pages = {
-    "/": <Home />,
+    "/": <Home onNavigate={handleNavigate} />,
     "/login": <Login onLogin={handleLogin} />,
     "/questoes": <Questoes />,
     "/funcionamento": <ComoFunciona />,
